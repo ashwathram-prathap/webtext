@@ -1,0 +1,19 @@
+name: check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean, so the proofs really run
+        run: |
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.37.1
+          "$HOME/.elan/bin/lean" --version
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: ./setup.sh
+      - run: venv/bin/python test_webtext.py
