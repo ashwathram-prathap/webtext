@@ -9,7 +9,7 @@ how many made it into the result, and prints a warning if too many did not.
 
 ## Use it
 
-Needs Python 3.
+Needs Python 3.11 or newer.
 
     ./setup.sh                                          # once: installs the libraries in ./venv
     ./webtext https://en.wikipedia.org/wiki/Moss
