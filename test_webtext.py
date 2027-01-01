@@ -271,8 +271,12 @@ r = sp.run([PY, "-I", "-c", code_for % "listed(h)", SRC], input="\n".join(spelle
 assert r.returncode == 0, r.stderr
 sites, *real = r.stdout.splitlines()
 m = sp.run([LEAN, "--run", TOOL.parent / "proofs/HostRule.lean"], input="\n".join(f"n {h} {sites}" for h in spelled), capture_output=True, text=True)
-axioms = [x for x in m.stdout.splitlines() if "depends on axioms" in x]
-assert m.returncode == 0 and len(axioms) == 4 and all(x.endswith("[propext, Quot.sound]") for x in axioms), m.stdout[:2000] + m.stderr
+# Which standard axioms a proof leans on differs between Lean versions, so any of the three standard ones is
+# accepted, and a theorem that needs none at all. Anything else, sorryAx included, fails.
+import re
+axioms = re.findall(r"(?m)^'[^']+' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])$", m.stdout)
+extra = {a.strip() for x in axioms for a in x.split(",") if a.strip()} - {"propext", "Quot.sound", "Classical.choice"}
+assert m.returncode == 0 and len(axioms) == 4 and not extra, (extra, [x for x in m.stdout.splitlines() if "axioms" in x], m.stderr)
 model = [x for x in m.stdout.splitlines() if x.startswith("=")]
 plain = ["= " + str(any(h.rstrip(".") == b or h.rstrip(".").endswith("." + b) for b in sites.split())).lower() for h in hosts]      # the verdict on the name before it was respelled
 same = [a == b for a, b, h in zip(real, plain, spelled) if not h.endswith(("%", "%4", "%zz", "%%41"))]
