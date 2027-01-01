@@ -1,11 +1,10 @@
 # webtext
 
-Prints a web page's main text as Markdown, and warns you when text seems to be missing.
+Prints the main text of a web page as Markdown, and warns you if some of it seems to be missing.
 
-**This was built with AI.** A person set the goal and made the decisions. Claude wrote the code, tests, proofs and this page.
+Page readers sometimes drop paragraphs without telling you, so this one counts them.
 
-Page readers sometimes drop paragraphs without saying so. This one counts the long blocks of text on the page, counts
-how many made it into the result, and prints a warning if too many did not.
+I decided what it should do. Claude wrote the code, tests, proofs and this README.
 
 ## Use it
 
@@ -25,25 +24,11 @@ something is refused or fails, the message says which of these it was.
 
 The reading is done by [trafilatura](https://github.com/adbar/trafilatura), a separate project.
 
-## What was checked
+## Does it work?
 
-**Proven in Lean** ([proofs/HostRule.lean](proofs/HostRule.lean)): in a model of the site rule, a listed site is refused
-with anything in front of its name, and nothing else is refused. Writing letters of the name as `%78`-style codes, in
-upper case, or with dots at the end does not change the verdict.
+It is tested on thousands of addresses and made-up pages, and the rule for refused sites is proven in Lean, on a model of the code. The missing-text warning is a good hint, not a guarantee.
 
-**Tested:** the real rule agrees with the model on thousands of addresses. Redirects to a refused site are not followed.
-On more than 40,000 made-up addresses, every one that a second, separate reading puts on a refused site is refused, and the
-fetcher never looks up a refused name. Pages with a bad certificate are not fetched. Saved and fetched pages in other
-encodings (ISO-8859-1, Windows-1252, UTF-16, KOI8-R) come out right when the encoding is declared.
-The warning agrees with a separate count on made-up pages with dropped paragraphs, lists, tables, quotes and plain blocks.
-
-**Not proven:** the model covers plain letters; full-width and other look-alike spellings are handled in the code and
-tested, not proven. The warning is a good hint, not a guarantee. It only counts blocks of 12 words or more, and it can
-miss text that sits loose in a block next to headings or paragraphs, or that starts exactly like a kept paragraph.
-A page that does not declare its encoding is guessed, and the guess can be wrong.
-
-    venv/bin/python test_webtext.py       # the two Lean checks need Lean 4 on the PATH or in ~/.elan/bin, and are skipped without it
-    lean proofs/HostRule.lean
+[CHECKS.md](CHECKS.md) has what was proven, what was tested and what was not.
 
 ## Licence
 
